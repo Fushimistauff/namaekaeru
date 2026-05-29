@@ -1,0 +1,231 @@
+
+<style>
+  * { box-sizing: border-box; }
+  .wrap { padding: 1.5rem 0; }
+  .app-title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); text-align: center; letter-spacing: 0.02em; margin: 0 0 1.5rem; }
+  .panel { background: var(--color-background-primary); border: 1.5px solid #111; border-radius: var(--border-radius-lg); box-shadow: 4px 4px 0px #111; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .panel-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); display: flex; align-items: center; gap: 6px; margin: 0 0 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .field-label { font-size: 12px; color: var(--color-text-secondary); font-weight: 500; margin-bottom: 5px; }
+  input[type=text] { width: 100%; border: 1.5px solid #111; border-radius: var(--border-radius-md); box-shadow: 2px 2px 0 #111; }
+  select { width: 100%; font-size: 13px; padding: 7px 10px; border: 1.5px solid #111; border-radius: var(--border-radius-md); box-shadow: 2px 2px 0 #111; background: var(--color-background-primary); color: var(--color-text-primary); }
+  .preview-bar { margin-top: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: var(--color-background-secondary); border: 1.5px solid #111; border-radius: var(--border-radius-md); box-shadow: 2px 2px 0 #111; padding: 10px 14px; font-size: 13px; }
+  .prev-chip { background: var(--color-background-primary); border: 1.5px solid #111; border-radius: var(--border-radius-md); padding: 2px 10px; font-weight: 500; font-size: 13px; color: var(--color-text-primary); }
+  .prev-sep { font-size: 16px; color: var(--color-text-tertiary); font-weight: 500; }
+  .prev-ext { font-size: 12px; color: var(--color-text-tertiary); margin-left: 2px; }
+  .drop-zone { border: 2px dashed #111; border-radius: var(--border-radius-lg); box-shadow: 4px 4px 0 #111; padding: 2.5rem 1rem; text-align: center; cursor: pointer; color: var(--color-text-secondary); font-size: 14px; transition: background 0.1s; background: var(--color-background-primary); }
+  .drop-zone.over { background: var(--color-background-secondary); }
+  .drop-zone i { font-size: 36px; display: block; margin-bottom: 10px; color: var(--color-text-tertiary); }
+  .file-panel { background: var(--color-background-primary); border: 1.5px solid #111; border-radius: var(--border-radius-lg); box-shadow: 4px 4px 0 #111; overflow: hidden; margin-top: 1.25rem; }
+  .file-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1.5px solid #111; background: var(--color-background-secondary); }
+  .file-row { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--color-border-tertiary); font-size: 13px; }
+  .file-row:last-child { border-bottom: none; }
+  .num-badge { flex-shrink: 0; width: 22px; height: 22px; background: #111; color: #fff; border-radius: 50%; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
+  .old { color: var(--color-text-secondary); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .arrow { color: var(--color-text-tertiary); flex-shrink: 0; font-size: 13px; }
+  .new { color: var(--color-text-success); flex: 1.2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .dl-icon-btn { flex-shrink: 0; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #111; border-radius: var(--border-radius-md); box-shadow: 2px 2px 0 #111; cursor: pointer; font-size: 14px; background: var(--color-background-primary); color: var(--color-text-primary); }
+  .count-badge { background: #111; color: #fff; border-radius: 99px; font-size: 11px; padding: 1px 8px; font-weight: 500; }
+  .clear-btn { font-size: 12px; padding: 4px 12px; border: 1.5px solid #111; border-radius: var(--border-radius-md); box-shadow: 2px 2px 0 #111; cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); }
+  .main-btn { width: 100%; padding: 12px; font-size: 14px; font-weight: 500; border: 1.5px solid #111; border-radius: var(--border-radius-md); box-shadow: 4px 4px 0 #111; cursor: pointer; margin-top: 1.25rem; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.08s, box-shadow 0.08s; }
+  .main-btn:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 #111; }
+  .main-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #111; }
+  .main-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 #111; }
+  .toggle-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .toggle-label { font-size: 12px; color: var(--color-text-secondary); font-weight: 500; }
+  .toggle { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: var(--color-border-secondary); border: 1.5px solid #111; border-radius: 99px; cursor: pointer; transition: background 0.15s; }
+  .slider:before { content: ''; position: absolute; width: 12px; height: 12px; left: 2px; top: 2px; background: #111; border-radius: 50%; transition: transform 0.15s; }
+  .toggle input:checked + .slider { background: #111; }
+  .toggle input:checked + .slider:before { background: #fff; transform: translateX(16px); }
+</style>
+
+<div class="wrap">
+  <p class="app-title">【 名前変換ツール 】</p>
+
+  <div class="panel">
+    <p class="panel-title"><i class="ti ti-settings" aria-hidden="true" style="font-size:15px;"></i>リネーム設定</p>
+    <div class="row3" style="margin-bottom:14px;">
+      <div>
+        <p class="field-label">名前</p>
+        <input type="text" id="nameInput" placeholder="例: 田中太郎" oninput="updatePreview()">
+      </div>
+      <div>
+        <p class="field-label">事業所</p>
+        <select id="officeInput" onchange="updatePreview()">
+          <option value="名古屋伏見">名古屋伏見</option>
+          <option value="名古屋">名古屋</option>
+        </select>
+      </div>
+      <div>
+        <p class="field-label">区切り文字</p>
+        <select id="sepSel" onchange="updatePreview()">
+          <option value="_">アンダースコア _</option>
+          <option value="-">ハイフン -</option>
+          <option value=" ">スペース</option>
+          <option value="">なし</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <p class="field-label">日付フォーマット</p>
+        <select id="dateSel" onchange="updatePreview()">
+          <option value="YYYYMMDD">YYYYMMDD（例: 20260529）</option>
+          <option value="YYYY-MM-DD">YYYY-MM-DD（例: 2026-05-29）</option>
+        </select>
+      </div>
+      <div style="display:flex; flex-direction:column; justify-content:flex-end;">
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="numToggle" onchange="updatePreview()">
+            <span class="slider"></span>
+          </label>
+          <span class="toggle-label">ファイルにナンバリングを付ける</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-bar">
+      <span style="font-size:12px; color:var(--color-text-tertiary); margin-right:2px;">プレビュー</span>
+      <span class="prev-chip" id="prev-date">20260529</span>
+      <span class="prev-sep" id="prev-sep1">_</span>
+      <span class="prev-chip" id="prev-office">名古屋伏見</span>
+      <span class="prev-sep" id="prev-sep2">_</span>
+      <span class="prev-chip" id="prev-name" style="color:var(--color-text-tertiary);">名前</span>
+      <span class="prev-sep" id="prev-sep3" style="display:none;">_</span>
+      <span class="prev-chip" id="prev-num" style="display:none; color:var(--color-text-tertiary);">01</span>
+      <span class="prev-ext">.拡張子</span>
+    </div>
+  </div>
+
+  <div class="drop-zone" id="dropZone"
+    onclick="document.getElementById('fileInput').click()"
+    ondragover="onDragOver(event)"
+    ondragleave="onDragLeave(event)"
+    ondrop="onDrop(event)">
+    <i class="ti ti-upload" aria-hidden="true"></i>
+    ファイルをここにドラッグ＆ドロップ<br>
+    <span style="font-size:12px; color:var(--color-text-tertiary); margin-top:6px; display:inline-block;">またはクリックして選択（複数可）</span>
+  </div>
+  <input type="file" id="fileInput" multiple style="display:none" onchange="onFilePick(event)">
+
+  <div id="fileListWrap" style="display:none;">
+    <div class="file-panel">
+      <div class="file-panel-header">
+        <span style="font-size:13px; font-weight:500; color:var(--color-text-primary); display:flex; align-items:center; gap:8px;">
+          <i class="ti ti-files" aria-hidden="true" style="font-size:15px;"></i>
+          対象ファイル <span class="count-badge" id="countBadge">0</span>
+        </span>
+        <button class="clear-btn" onclick="clearFiles()">
+          <i class="ti ti-x" aria-hidden="true" style="font-size:13px;"></i> クリア
+        </button>
+      </div>
+      <div id="fileList"></div>
+    </div>
+    <button class="main-btn" id="dlAllBtn" onclick="downloadAll()">
+      <i class="ti ti-download" aria-hidden="true" style="font-size:18px;"></i>
+      全ファイルを一括ダウンロード
+    </button>
+  </div>
+</div>
+
+<script>
+let files = [];
+
+function today(fmt) {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return fmt === 'YYYY-MM-DD' ? `${y}-${m}-${day}` : `${y}${m}${day}`;
+}
+
+function getSettings() {
+  return {
+    name: document.getElementById('nameInput').value.trim() || '名前',
+    office: document.getElementById('officeInput').value,
+    sep: document.getElementById('sepSel').value,
+    dateFmt: document.getElementById('dateSel').value,
+    numbering: document.getElementById('numToggle').checked
+  };
+}
+
+function buildName(origName, s, index) {
+  const parts = origName.split('.');
+  const ext = parts.length > 1 ? '.' + parts.pop() : '';
+  const date = today(s.dateFmt);
+  const num = s.numbering ? `${s.sep}${String(index + 1).padStart(2, '0')}` : '';
+  return `${date}${s.sep}${s.office}${s.sep}${s.name}${num}${ext}`;
+}
+
+function updatePreview() {
+  const s = getSettings();
+  const date = today(s.dateFmt);
+  document.getElementById('prev-date').textContent = date;
+  document.getElementById('prev-sep1').textContent = s.sep;
+  document.getElementById('prev-sep2').textContent = s.sep;
+  document.getElementById('prev-office').textContent = s.office;
+  document.getElementById('prev-name').textContent = s.name;
+  const showNum = s.numbering;
+  document.getElementById('prev-sep3').style.display = showNum ? '' : 'none';
+  document.getElementById('prev-num').style.display = showNum ? '' : 'none';
+  document.getElementById('prev-sep3').textContent = s.sep;
+  renderList();
+}
+
+function onDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('over'); }
+function onDragLeave(e) { document.getElementById('dropZone').classList.remove('over'); }
+function onDrop(e) { e.preventDefault(); document.getElementById('dropZone').classList.remove('over'); addFiles(Array.from(e.dataTransfer.files)); }
+function onFilePick(e) { addFiles(Array.from(e.target.files)); e.target.value = ''; }
+
+function addFiles(newFiles) { files = [...files, ...newFiles]; renderList(); }
+function clearFiles() { files = []; document.getElementById('fileListWrap').style.display = 'none'; }
+
+function renderList() {
+  if (!files.length) return;
+  const s = getSettings();
+  const list = document.getElementById('fileList');
+  list.innerHTML = '';
+  files.forEach((f, i) => {
+    const newName = buildName(f.name, s, i);
+    const row = document.createElement('div');
+    row.className = 'file-row';
+    row.innerHTML = `
+      <span class="num-badge">${i + 1}</span>
+      <span class="old" title="${f.name}">${f.name}</span>
+      <span class="arrow">→</span>
+      <span class="new" title="${newName}">${newName}</span>
+      <button class="dl-icon-btn" onclick="downloadOne(${i})" aria-label="このファイルをダウンロード">
+        <i class="ti ti-download" aria-hidden="true"></i>
+      </button>
+    `;
+    list.appendChild(row);
+  });
+  document.getElementById('countBadge').textContent = files.length;
+  document.getElementById('fileListWrap').style.display = 'block';
+}
+
+function downloadOne(i) {
+  const s = getSettings();
+  const f = files[i];
+  const newName = buildName(f.name, s, i);
+  const url = URL.createObjectURL(f);
+  const a = document.createElement('a');
+  a.href = url; a.download = newName; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function downloadAll() {
+  const btn = document.getElementById('dlAllBtn');
+  btn.disabled = true;
+  for (let i = 0; i < files.length; i++) {
+    await new Promise(res => setTimeout(() => { downloadOne(i); res(); }, i * 300));
+  }
+  btn.disabled = false;
+}
+
+updatePreview();
+</script>
